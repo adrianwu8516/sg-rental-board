@@ -1,0 +1,10 @@
+{
+  "name": "public-rental-dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "export": "node scripts/export-public.mjs",
+    "test": "node --test",
+    "check": "node scripts/check-public.mjs"
+  }
+}
