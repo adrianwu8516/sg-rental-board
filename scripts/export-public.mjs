@@ -156,8 +156,11 @@ export function buildPublic(pool, ranking, coverageInputs = {}, generatedAt = ne
   if (new Set(listings.map((item) => item.id)).size !== listings.length) throw new Error("Duplicate public source record");
   const coverage = SOURCES.map((source) => {
     const items = listings.filter((item) => item.source === source);
-    const input = coverageInputs[source];
-    if (!input || typeof input.status !== "string") throw new Error(`Missing coverage for ${source}`);
+    const inputs = [coverageInputs[source]].flat();
+    if (!inputs.length || inputs.some((input) => !input || typeof input.status !== "string")) {
+      throw new Error(`Missing coverage for ${source}`);
+    }
+    const input = inputs.toSorted((a, b) => (date(a.updatedAt) || "").localeCompare(date(b.updatedAt) || "")).at(-1);
     const count = (group) => items.filter((item) => item.group === group).length;
     return {
       source,
@@ -189,23 +192,27 @@ async function main() {
   const { values } = parseArgs({ options: {
     pool: { type: "string" }, ranking: { type: "string" },
     "propertyguru-coverage": { type: "string" }, "roomies-coverage": { type: "string" },
+    "roomies-supplement-coverage": { type: "string" },
     "solo-coverage": { type: "string" }, out: { type: "string", default: "data.js" }
   } });
   for (const key of ["pool", "ranking", "propertyguru-coverage", "roomies-coverage", "solo-coverage"]) {
     if (!values[key]) throw new Error(`Missing --${key}`);
   }
   const keys = ["pool", "ranking", "propertyguru-coverage", "roomies-coverage", "solo-coverage"];
+  if (values["roomies-supplement-coverage"]) keys.push("roomies-supplement-coverage");
   const fingerprint = async () => Promise.all(keys.map(async (key) => {
     const info = await stat(values[key]);
     return `${info.ino}:${info.size}:${info.mtimeMs}`;
   }));
   const before = await fingerprint();
   const read = async (path) => JSON.parse(await readFile(path, "utf8"));
-  const [pool, ranking, pg, roomies, solo] = await Promise.all(
+  const [pool, ranking, pg, roomies, solo, roomiesSupplement] = await Promise.all(
     keys.map((key) => read(values[key]))
   );
   if (JSON.stringify(before) !== JSON.stringify(await fingerprint())) throw new Error("Inputs changed during read; rerun export");
-  const data = buildPublic(pool, ranking, { PropertyGuru: pg, Roomies: roomies, SOLO: solo });
+  const data = buildPublic(pool, ranking, {
+    PropertyGuru: pg, Roomies: values["roomies-supplement-coverage"] ? [roomies, roomiesSupplement] : roomies, SOLO: solo
+  });
   await writeFile(values.out, serializePublic(data));
   console.log(JSON.stringify({ generatedAt: data.generatedAt, records: data.listings.length, coverage: data.coverage }, null, 2));
 }

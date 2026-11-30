@@ -1,7 +1,7 @@
 window.RENTALS = {
   "schemaVersion": 1,
   "publicSourcesOnly": true,
-  "generatedAt": "2026-11-30T09:59:49.318Z",
+  "generatedAt": "2026-11-30T10:17:15.212Z",
   "coverage": [
     {
       "source": "PropertyGuru",
@@ -18,15 +18,15 @@ window.RENTALS = {
     },
     {
       "source": "Roomies",
-      "discovered": 418,
-      "uniqueSourceURLs": 418,
+      "discovered": 421,
+      "uniqueSourceURLs": 421,
       "priority": 3,
-      "pending": 108,
-      "unread": 10,
-      "excluded": 297,
+      "pending": 115,
+      "unread": 0,
+      "excluded": 303,
       "unavailableNotices": 107,
       "historical": 0,
-      "sourceUpdatedAt": "2026-11-30T06:06:06.161Z",
+      "sourceUpdatedAt": "2026-11-30T10:03:32.839Z",
       "searchStatus": "incomplete_or_unknown"
     },
     {
@@ -27048,8 +27048,8 @@ window.RENTALS = {
       "id": "RM-1096783",
       "source": "Roomies",
       "url": "https://www.roomies.sg/rooms/1096783",
-      "group": "unread",
-      "reviewStage": "card_only",
+      "group": "excluded",
+      "reviewStage": "detail_reviewed",
       "historical": false,
       "roomType": "unknown",
       "area": null,
@@ -27067,7 +27067,7 @@ window.RENTALS = {
       "timing": "unknown",
       "photos": "see_original_unverified",
       "sourceUpdatedAt": null,
-      "observedAt": "2026-11-30T09:48:42.995Z"
+      "observedAt": "2026-11-30T09:50:20.961Z"
     },
     {
       "id": "RM-931548",
@@ -27098,8 +27098,8 @@ window.RENTALS = {
       "id": "RM-1107311",
       "source": "Roomies",
       "url": "https://www.roomies.sg/rooms/1107311",
-      "group": "unread",
-      "reviewStage": "card_only",
+      "group": "pending",
+      "reviewStage": "detail_reviewed",
       "historical": false,
       "roomType": "unknown",
       "area": "Pasir Ris",
@@ -27117,14 +27117,14 @@ window.RENTALS = {
       "timing": "unknown",
       "photos": "see_original_unverified",
       "sourceUpdatedAt": null,
-      "observedAt": "2026-11-30T09:48:42.995Z"
+      "observedAt": "2026-11-30T09:50:20.961Z"
     },
     {
       "id": "RM-1107880",
       "source": "Roomies",
       "url": "https://www.roomies.sg/rooms/1107880",
-      "group": "unread",
-      "reviewStage": "card_only",
+      "group": "pending",
+      "reviewStage": "detail_reviewed",
       "historical": false,
       "roomType": "unknown",
       "area": "Bedok",
@@ -27142,14 +27142,14 @@ window.RENTALS = {
       "timing": "unknown",
       "photos": "see_original_unverified",
       "sourceUpdatedAt": null,
-      "observedAt": "2026-11-30T09:48:42.995Z"
+      "observedAt": "2026-11-30T09:52:25.553Z"
     },
     {
       "id": "RM-1105625",
       "source": "Roomies",
       "url": "https://www.roomies.sg/rooms/1105625",
-      "group": "unread",
-      "reviewStage": "card_only",
+      "group": "pending",
+      "reviewStage": "detail_reviewed",
       "historical": false,
       "roomType": "unknown",
       "area": "Pasir Ris",
@@ -27158,7 +27158,7 @@ window.RENTALS = {
       "allInMonthlySGD": null,
       "conditions": {
         "privateBathroom": "unknown",
-        "ownerAbsent": "unknown",
+        "ownerAbsent": "yes",
         "cooking": "unknown",
         "window": "unknown",
         "airConditioning": "unknown"
@@ -27167,7 +27167,7 @@ window.RENTALS = {
       "timing": "unknown",
       "photos": "see_original_unverified",
       "sourceUpdatedAt": null,
-      "observedAt": "2026-11-30T09:48:42.995Z"
+      "observedAt": "2026-11-30T09:52:25.553Z"
     },
     {
       "id": "RM-741430",
@@ -27198,8 +27198,8 @@ window.RENTALS = {
       "id": "RM-1069478",
       "source": "Roomies",
       "url": "https://www.roomies.sg/rooms/1069478",
-      "group": "unread",
-      "reviewStage": "card_only",
+      "group": "pending",
+      "reviewStage": "detail_reviewed",
       "historical": false,
       "roomType": "unknown",
       "area": "Queenstown",
@@ -27208,7 +27208,7 @@ window.RENTALS = {
       "allInMonthlySGD": null,
       "conditions": {
         "privateBathroom": "unknown",
-        "ownerAbsent": "unknown",
+        "ownerAbsent": "yes",
         "cooking": "unknown",
         "window": "unknown",
         "airConditioning": "unknown"
@@ -27217,7 +27217,7 @@ window.RENTALS = {
       "timing": "unknown",
       "photos": "see_original_unverified",
       "sourceUpdatedAt": null,
-      "observedAt": "2026-11-30T09:48:42.995Z"
+      "observedAt": "2026-11-30T09:55:52.718Z"
     },
     {
       "id": "RM-1068305",
@@ -27273,8 +27273,8 @@ window.RENTALS = {
       "id": "RM-941394",
       "source": "Roomies",
       "url": "https://www.roomies.sg/rooms/941394",
-      "group": "unread",
-      "reviewStage": "card_only",
+      "group": "pending",
+      "reviewStage": "detail_reviewed",
       "historical": false,
       "roomType": "unknown",
       "area": "Bedok",
@@ -27292,7 +27292,7 @@ window.RENTALS = {
       "timing": "unknown",
       "photos": "see_original_unverified",
       "sourceUpdatedAt": null,
-      "observedAt": "2026-11-30T09:48:42.995Z"
+      "observedAt": "2026-11-30T09:55:52.718Z"
     },
     {
       "id": "RM-826762",
@@ -27398,8 +27398,8 @@ window.RENTALS = {
       "id": "RM-1105778",
       "source": "Roomies",
       "url": "https://www.roomies.sg/rooms/1105778",
-      "group": "unread",
-      "reviewStage": "card_only",
+      "group": "pending",
+      "reviewStage": "detail_reviewed",
       "historical": false,
       "roomType": "unknown",
       "area": null,
@@ -27417,7 +27417,7 @@ window.RENTALS = {
       "timing": "unknown",
       "photos": "see_original_unverified",
       "sourceUpdatedAt": null,
-      "observedAt": "2026-11-30T09:48:42.995Z"
+      "observedAt": "2026-11-30T09:57:48.572Z"
     },
     {
       "id": "RM-1103227",
@@ -27448,8 +27448,8 @@ window.RENTALS = {
       "id": "RM-1091337",
       "source": "Roomies",
       "url": "https://www.roomies.sg/rooms/1091337",
-      "group": "unread",
-      "reviewStage": "card_only",
+      "group": "pending",
+      "reviewStage": "detail_reviewed",
       "historical": false,
       "roomType": "unknown",
       "area": null,
@@ -27467,7 +27467,7 @@ window.RENTALS = {
       "timing": "unknown",
       "photos": "see_original_unverified",
       "sourceUpdatedAt": null,
-      "observedAt": "2026-11-30T09:48:42.995Z"
+      "observedAt": "2026-11-30T09:57:48.572Z"
     },
     {
       "id": "RM-1112850",
@@ -27573,8 +27573,8 @@ window.RENTALS = {
       "id": "RM-1072684",
       "source": "Roomies",
       "url": "https://www.roomies.sg/rooms/1072684",
-      "group": "unread",
-      "reviewStage": "card_only",
+      "group": "excluded",
+      "reviewStage": "detail_reviewed",
       "historical": false,
       "roomType": "unknown",
       "area": "Bukit Panjang",
@@ -27584,15 +27584,15 @@ window.RENTALS = {
       "conditions": {
         "privateBathroom": "unknown",
         "ownerAbsent": "unknown",
-        "cooking": "unknown",
+        "cooking": "no",
         "window": "unknown",
-        "airConditioning": "unknown"
+        "airConditioning": "yes"
       },
       "availability": "unconfirmed",
       "timing": "unknown",
       "photos": "see_original_unverified",
       "sourceUpdatedAt": null,
-      "observedAt": "2026-11-30T09:48:42.995Z"
+      "observedAt": "2026-11-30T10:00:38.554Z"
     },
     {
       "id": "RM-1028394",
@@ -27798,8 +27798,8 @@ window.RENTALS = {
       "id": "RM-761441",
       "source": "Roomies",
       "url": "https://www.roomies.sg/rooms/761441",
-      "group": "unread",
-      "reviewStage": "card_only",
+      "group": "excluded",
+      "reviewStage": "detail_reviewed",
       "historical": false,
       "roomType": "master",
       "area": "Bishan",
@@ -27817,7 +27817,82 @@ window.RENTALS = {
       "timing": "unknown",
       "photos": "see_original_unverified",
       "sourceUpdatedAt": null,
-      "observedAt": "2026-11-30T09:48:42.995Z"
+      "observedAt": "2026-11-30T10:00:38.554Z"
+    },
+    {
+      "id": "RM-1105277",
+      "source": "Roomies",
+      "url": "https://www.roomies.sg/rooms/1105277",
+      "group": "excluded",
+      "reviewStage": "detail_reviewed",
+      "historical": false,
+      "roomType": "private",
+      "area": null,
+      "rentSGD": 1300,
+      "knownMonthlyMinimumSGD": 1300,
+      "allInMonthlySGD": null,
+      "conditions": {
+        "privateBathroom": "no",
+        "ownerAbsent": "no",
+        "cooking": "unknown",
+        "window": "unknown",
+        "airConditioning": "yes"
+      },
+      "availability": "unconfirmed",
+      "timing": "unknown",
+      "photos": "see_original_unverified",
+      "sourceUpdatedAt": null,
+      "observedAt": "2026-11-30T10:03:32.839Z"
+    },
+    {
+      "id": "RM-1019107",
+      "source": "Roomies",
+      "url": "https://www.roomies.sg/rooms/1019107",
+      "group": "excluded",
+      "reviewStage": "card_screened",
+      "historical": false,
+      "roomType": "private",
+      "area": null,
+      "rentSGD": 1250,
+      "knownMonthlyMinimumSGD": 1250,
+      "allInMonthlySGD": null,
+      "conditions": {
+        "privateBathroom": "unknown",
+        "ownerAbsent": "unknown",
+        "cooking": "unknown",
+        "window": "unknown",
+        "airConditioning": "unknown"
+      },
+      "availability": "unconfirmed",
+      "timing": "unknown",
+      "photos": "see_original_unverified",
+      "sourceUpdatedAt": null,
+      "observedAt": "2026-11-30T10:02:11.575Z"
+    },
+    {
+      "id": "RM-1099651",
+      "source": "Roomies",
+      "url": "https://www.roomies.sg/rooms/1099651",
+      "group": "excluded",
+      "reviewStage": "card_screened",
+      "historical": false,
+      "roomType": "unknown",
+      "area": null,
+      "rentSGD": 1600,
+      "knownMonthlyMinimumSGD": 1600,
+      "allInMonthlySGD": null,
+      "conditions": {
+        "privateBathroom": "unknown",
+        "ownerAbsent": "unknown",
+        "cooking": "unknown",
+        "window": "unknown",
+        "airConditioning": "unknown"
+      },
+      "availability": "unconfirmed",
+      "timing": "unknown",
+      "photos": "see_original_unverified",
+      "sourceUpdatedAt": null,
+      "observedAt": "2026-11-30T10:03:32.839Z"
     }
   ]
 };

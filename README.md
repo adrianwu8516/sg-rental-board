@@ -35,12 +35,15 @@ npm run export -- \
   --ranking /private-input/candidate-ranking.json \
   --propertyguru-coverage /private-input/propertyguru-coverage.json \
   --roomies-coverage /private-input/roomies-coverage.json \
+  --roomies-supplement-coverage /private-input/roomies-supplement-coverage.json \
   --solo-coverage /private-input/solo-coverage.json
 npm test
 npm run check
 ```
 
 匯出會重新讀取完整輸入，並檢查讀取期間檔案是否變更；變更或格式錯誤會停止並報錯，需重跑。禁止將 `fullReview`、私有覆核原文或私有來源統計直接公開。發佈前必須再跑一次匯出及白名單檢查。
+
+有 Roomies 補充 coverage 時，使用 `--roomies-supplement-coverage` 一併讀取（無補充檔時可省略）。同來源採時間較新的 coverage 狀態與更新時間；公開計數仍由完整白名單池重新計算，不直接複製 coverage 內文、查詢、聯絡資料或私有統計。補充查詢完成不代表所有搜尋範圍完成。
 
 實際瀏覽器驗證使用 Python Playwright 與獨立的無登入 Chrome 暫存 context；不連接既有 browser、遠端除錯埠或個人 profile。已有 `playwright` Python 套件與 Chrome 時執行：
 

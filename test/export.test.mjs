@@ -122,6 +122,33 @@ test("source update time is separate from observation; unsafe strings do not bec
   assert.equal(newer.coverage[0].searchStatus, "incomplete_or_unknown");
 });
 
+test("supplemental coverage uses latest source snapshot without exposing private fields or claiming completion", () => {
+  const old = {
+    status: "public_pagination_exhausted_text_archived_manual_reviews_pending",
+    updatedAt: "2026-11-30T06:00:00Z"
+  };
+  const supplement = {
+    status: "visible_categories_and_observed_recommendations_reviewed_other_scopes_incomplete",
+    updatedAt: "2026-11-30T10:03:00Z",
+    criteria: "PRIVATE_COVERAGE", queries: ["PRIVATE_COVERAGE"],
+    listings: { private: { text: "PRIVATE_COVERAGE", phone: "PRIVATE_COVERAGE" } },
+    reviewCounts: { newSourceRecords: 9999 }
+  };
+  const records = [record({ source: "Roomies", url: "https://www.roomies.sg/rooms/321",
+    discoveredAt: "2026-11-30T10:02:00Z", reviewStatus: "explicit_card_rejection" })];
+  for (const inputs of [[old, supplement], [supplement, old]]) {
+    const data = buildPublic({ records }, ranking(), { ...coverages, Roomies: inputs }, "2026-11-30T10:06:00Z");
+    const row = data.coverage.find((item) => item.source === "Roomies");
+    assert.equal(row.sourceUpdatedAt, supplement.updatedAt);
+    assert.equal(row.searchStatus, "incomplete_or_unknown");
+    assert.equal(row.discovered, 1);
+    assert.equal(row.excluded, 1);
+    assert.equal(serializePublic(data).includes("PRIVATE_COVERAGE"), false);
+    assert.equal(serializePublic(data).includes("9999"), false);
+  }
+  assert.throws(() => buildPublic({ records }, ranking(), { ...coverages, Roomies: [old, {}] }), /Missing coverage/);
+});
+
 test("XSS payloads are not rendered as executable data and serialized strings escape script boundaries", () => {
   const script = serializePublic({ value: "</script><img src=x onerror=alert(1)>&\u2028" });
   assert.equal(script.includes("<"), false);
