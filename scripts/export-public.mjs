@@ -3,6 +3,8 @@ import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import { SOURCES, AREAS, canonicalURL } from "../dashboard-core.mjs";
 import { validatePublic } from "../public-schema.mjs";
+import { sanitizeGallery } from "../image-policy.mjs";
+import { readGalleries } from "./gallery-input.mjs";
 
 const money = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1_000_000 ? value : null;
 const firstMoney = (...values) => values.map(money).find((value) => value !== null) ?? null;
@@ -80,7 +82,7 @@ function groupFor(record, ranked) {
   return "unread";
 }
 
-export function sanitizeRecord(record, ranked) {
+export function sanitizeRecord(record, ranked, imageURLs = []) {
   if (!SOURCES.includes(record.source)) return null;
   const url = canonicalURL(record.source, record.url);
   if (!url) throw new Error(`Invalid canonical listing URL for ${record.source}; export stopped`);
@@ -98,6 +100,7 @@ export function sanitizeRecord(record, ranked) {
     ? new Date(postedUnix * 1000).toISOString()
     : record.source === "SOLO" ? date(record.updatedDate) || date(record.publishedAt) : null;
   const unavailable = record.reviewStatus === "explicit_platform_unavailable";
+  const photos = sanitizeGallery(record.source, url, imageURLs);
   return {
     id: `${{ PropertyGuru: "PG", Roomies: "RM", SOLO: "SO" }[record.source]}-${url.split("-").at(-1).split("/").at(-1)}${record.kind === "historical_candidate_preserved" ? "-H" : ""}`,
     source: record.source,
@@ -126,14 +129,16 @@ export function sanitizeRecord(record, ranked) {
       timing_exception_reserve: "other_timing",
       conflicting_or_invalid_date_needs_confirmation: "conflicting"
     })[ranked?.availabilityAssessment?.fit] || "unknown",
-    photos: "see_original_unverified",
+    photos,
+    photoStatus: record.source === "PropertyGuru" ? "permission_required"
+      : photos.length ? "public_unverified" : "no_public_gallery",
     sourceUpdatedAt,
     observedAt: latestDate(record.fetchedAt, review.sourceFetchedAt, ranked?.sourceFetchedAt,
       record.detailReadAt, record.discoveredAt)
   };
 }
 
-export function buildPublic(pool, ranking, coverageInputs = {}, generatedAt = new Date().toISOString()) {
+export function buildPublic(pool, ranking, coverageInputs = {}, generatedAt = new Date().toISOString(), galleries = new Map()) {
   if (!Array.isArray(pool?.records) || !Array.isArray(ranking?.rankedReviewedPotentialCandidates) ||
       !Array.isArray(ranking?.explicitNonmatchSourceRecords)) throw new Error("Unsupported input schema");
   const ranked = new Map();
@@ -146,7 +151,8 @@ export function buildPublic(pool, ranking, coverageInputs = {}, generatedAt = ne
     ranked.set(key, item);
   }
   const projected = pool.records.filter((item) => SOURCES.includes(item.source)).map((item) =>
-    sanitizeRecord(item, ranked.get(`${item.source}:${canonicalURL(item.source, item.url)}`))
+    sanitizeRecord(item, ranked.get(`${item.source}:${canonicalURL(item.source, item.url)}`),
+      galleries.get(`${item.source}:${canonicalURL(item.source, item.url)}`))
   );
   const currentByURL = new Map(projected.filter((item) => !item.historical).map((item) => [item.url, item]));
   const listings = projected.map((item) => {
@@ -181,7 +187,7 @@ export function buildPublic(pool, ranking, coverageInputs = {}, generatedAt = ne
       })[input.status] || "incomplete_or_unknown"
     };
   });
-  return validatePublic({ schemaVersion: 1, publicSourcesOnly: true, generatedAt: date(generatedAt), coverage, listings });
+  return validatePublic({ schemaVersion: 2, publicSourcesOnly: true, generatedAt: date(generatedAt), coverage, listings });
 }
 
 export function serializePublic(data) {
@@ -193,9 +199,10 @@ async function main() {
     pool: { type: "string" }, ranking: { type: "string" },
     "propertyguru-coverage": { type: "string" }, "roomies-coverage": { type: "string" },
     "roomies-supplement-coverage": { type: "string" },
+    "archive-dir": { type: "string" },
     "solo-coverage": { type: "string" }, out: { type: "string", default: "data.js" }
   } });
-  for (const key of ["pool", "ranking", "propertyguru-coverage", "roomies-coverage", "solo-coverage"]) {
+  for (const key of ["pool", "ranking", "propertyguru-coverage", "roomies-coverage", "solo-coverage", "archive-dir"]) {
     if (!values[key]) throw new Error(`Missing --${key}`);
   }
   const keys = ["pool", "ranking", "propertyguru-coverage", "roomies-coverage", "solo-coverage"];
@@ -209,10 +216,11 @@ async function main() {
   const [pool, ranking, pg, roomies, solo, roomiesSupplement] = await Promise.all(
     keys.map((key) => read(values[key]))
   );
+  const galleries = await readGalleries(pool, values["archive-dir"]);
   if (JSON.stringify(before) !== JSON.stringify(await fingerprint())) throw new Error("Inputs changed during read; rerun export");
   const data = buildPublic(pool, ranking, {
     PropertyGuru: pg, Roomies: values["roomies-supplement-coverage"] ? [roomies, roomiesSupplement] : roomies, SOLO: solo
-  });
+  }, new Date().toISOString(), galleries);
   await writeFile(values.out, serializePublic(data));
   console.log(JSON.stringify({ generatedAt: data.generatedAt, records: data.listings.length, coverage: data.coverage }, null, 2));
 }

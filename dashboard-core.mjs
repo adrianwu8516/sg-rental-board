@@ -52,6 +52,8 @@ export function selectListings(listings, filters = {}) {
   const result = listings.filter((item) =>
     (!filters.group || item.group === filters.group) &&
     (!filters.source || item.source === filters.source) &&
+    (filters.photos !== "with" || item.photos.length > 0) &&
+    (filters.photos !== "without" || item.photos.length === 0) &&
     (!filters.room || item.roomType === filters.room) &&
     (!query || `${item.id} ${item.source} ${item.area || ""} ${ROOMS[item.roomType]}`.toLowerCase().includes(query)) &&
     (filters.price !== "known" || item.rentSGD !== null) &&
@@ -65,6 +67,7 @@ export function selectListings(listings, filters = {}) {
   const price = (item) => item.rentSGD ?? Infinity;
   const newer = (a, b) => (b.sourceUpdatedAt || "").localeCompare(a.sourceUpdatedAt || "");
   const by = {
+    photos: (a, b) => Number(b.photos.length > 0) - Number(a.photos.length > 0) || groupOrder(a, b) || sourceOrder(a, b),
     source: (a, b) => sourceOrder(a, b) || groupOrder(a, b),
     priority: (a, b) => groupOrder(a, b) || sourceOrder(a, b),
     rent: (a, b) => price(a) - price(b) || sourceOrder(a, b),

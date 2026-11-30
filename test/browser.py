@@ -40,7 +40,8 @@ def run(base_url, artifacts):
 
                 def route_request(route):
                     if urlparse(route.request.url).netloc != origin:
-                        external.append(route.request.url)
+                        if urlparse(route.request.url).hostname not in ["cloudinary.roomies.pics", "solo.sg"]:
+                            external.append(route.request.url)
                         route.abort()
                     else:
                         route.continue_()
@@ -49,10 +50,13 @@ def run(base_url, artifacts):
                 page.goto(base_url, wait_until="networkidle")
                 page.locator(".card").first.wait_for()
                 assert page.locator("html").get_attribute("lang") == "zh-Hant"
-                assert page.locator(".card").first.get_attribute("data-source") == "PropertyGuru"
+                assert page.locator(".card").first.get_attribute("data-source") == "Roomies"
                 assert str(len(data["listings"])) in page.locator("#count").inner_text().replace(",", "")
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), name
-                assert page.locator("img").count() == 0
+                assert page.locator(".card .gallery:not(.no-gallery)").count() > 0
+                page.locator(".advanced-filters summary").click()
+                page.select_option("#sort", "source")
+                assert page.locator(".card").first.get_attribute("data-source") == "PropertyGuru"
 
                 # Traverse every real page, rather than checking only the first cards.
                 seen = []
@@ -68,6 +72,13 @@ def run(base_url, artifacts):
                     page.locator("#next").click()
                 assert len(seen) == len(data["listings"])
                 assert set(seen) == {item["id"] for item in data["listings"]}
+                page.locator("#reset").click()
+                with_photos = sum(bool(item["photos"]) for item in data["listings"])
+                page.select_option("#photos", "with")
+                assert f"符合 {with_photos:,}" in page.locator("#count").inner_text()
+                page.select_option("#photos", "without")
+                assert f"符合 {len(data['listings']) - with_photos:,}" in page.locator("#count").inner_text()
+                assert page.locator(".gallery:not(.no-gallery)").count() == 0
                 page.locator("#reset").click()
 
                 for group in ["priority", "pending", "unread", "excluded"]:
@@ -99,7 +110,7 @@ def run(base_url, artifacts):
                 page.locator("#reset").click()
                 page.locator("#refresh").click()
                 page.wait_for_function("() => document.querySelector('#notice').textContent.startsWith('已載入')")
-                assert page.locator(".card").first.get_attribute("data-source") == "PropertyGuru"
+                assert page.locator(".card").first.get_attribute("data-source") == "Roomies"
                 page.locator(".coverage-panel summary").click()
                 assert page.locator("#coverage article").count() == 3
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), name
@@ -114,7 +125,7 @@ def run(base_url, artifacts):
                     page.locator(".card").first.screenshot(path=str(artifacts / f"card-{name}.png"))
                 assert not errors, errors
                 assert not external, external
-                print(f"PASS {name}: full-pool pagination, groups, source/room/rent, sorting, empty/XSS, links, refresh, responsive/no external requests")
+                print(f"PASS {name}: full-pool pagination, groups, source/room/rent/photos, sorting, empty/XSS, links, refresh, responsive; no unapproved external requests")
                 context.close()
 
             # Unknown states and fail-closed data use synthetic copies of public data only.
@@ -129,9 +140,11 @@ def run(base_url, artifacts):
                 status=200, content_type="application/javascript", body=wrapped(synthetic)))
             page.goto(base_url, wait_until="networkidle")
             page.locator(".card").first.wait_for()
+            page.locator(".advanced-filters summary").click()
             page.fill("#maxRent", "1")
             assert page.locator(".card").count() > 0
             assert "租金未知" in page.locator(".card").first.inner_text()
+            page.locator(".card").first.locator(".card-details summary").click()
             assert "全包月費未知" in page.locator(".card").first.inner_text()
             page.uncheck("#includeUnknown")
             assert page.locator(".empty").count() == 1

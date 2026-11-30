@@ -1,8 +1,9 @@
 import { SOURCES, GROUPS, ROOMS, AREAS, canonicalURL } from "./dashboard-core.mjs";
+import { publicImageURL } from "./image-policy.mjs";
 
 const recordKeys = ["id", "source", "url", "group", "reviewStage", "historical", "roomType", "area",
   "rentSGD", "knownMonthlyMinimumSGD", "allInMonthlySGD", "conditions", "availability", "timing",
-  "photos", "sourceUpdatedAt", "observedAt"];
+  "photos", "photoStatus", "sourceUpdatedAt", "observedAt"];
 const conditionKeys = ["privateBathroom", "ownerAbsent", "cooking", "window", "airConditioning"];
 const coverageKeys = ["source", "discovered", "uniqueSourceURLs", "priority", "pending", "unread", "excluded",
   "unavailableNotices", "historical", "sourceUpdatedAt", "searchStatus"];
@@ -15,7 +16,7 @@ const timestamp = (value) => value === null || (typeof value === "string" &&
 export function validatePublic(data) {
   const fail = () => { throw new Error("公開資料格式或白名單驗證失敗，已停止載入。"); };
   if (!exactKeys(data, ["schemaVersion", "publicSourcesOnly", "generatedAt", "coverage", "listings"]) ||
-      data.schemaVersion !== 1 || data.publicSourcesOnly !== true || !data.generatedAt || !timestamp(data.generatedAt) ||
+      data.schemaVersion !== 2 || data.publicSourcesOnly !== true || !data.generatedAt || !timestamp(data.generatedAt) ||
       !Array.isArray(data.listings) || !Array.isArray(data.coverage) || data.coverage.length !== SOURCES.length) fail();
   const seen = new Set();
   for (const item of data.listings) {
@@ -32,7 +33,11 @@ export function validatePublic(data) {
         !Object.values(item.conditions).every((value) => ["yes", "no", "unknown"].includes(value)) ||
         !["unavailable_notice", "unconfirmed"].includes(item.availability) ||
         !["advertised_now_or_soon", "other_timing", "conflicting", "unknown"].includes(item.timing) ||
-        item.photos !== "see_original_unverified" || !timestamp(item.sourceUpdatedAt) || !timestamp(item.observedAt)) fail();
+        !Array.isArray(item.photos) || new Set(item.photos).size !== item.photos.length ||
+        !item.photos.every((url) => publicImageURL(item.source, item.url, url) === url) ||
+        item.photoStatus !== (item.source === "PropertyGuru" ? "permission_required"
+          : item.photos.length ? "public_unverified" : "no_public_gallery") ||
+        !timestamp(item.sourceUpdatedAt) || !timestamp(item.observedAt)) fail();
     seen.add(item.id);
   }
   for (const source of SOURCES) {

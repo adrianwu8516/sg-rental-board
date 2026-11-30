@@ -1,5 +1,6 @@
 import { SOURCES, GROUPS, ROOMS, canonicalURL, selectListings } from "./dashboard-core.mjs";
 import { validatePublic, parsePublicScript } from "./public-schema.mjs";
+import { createGallery, openLightbox } from "./gallery.mjs";
 
 const $ = (id) => document.getElementById(id);
 const make = (tag, text, className) => {
@@ -43,6 +44,7 @@ function renderOverview() {
       incomplete_or_unknown: "搜尋進度未完成或未知"
     }[row.searchStatus];
     box.append(make("h3", row.source), make("p", `發現 ${row.discovered} 筆 · 優先 ${row.priority} · 條件待核 ${row.pending}`),
+      make("p", `附公開圖集 ${data.listings.filter((item) => item.source === row.source && item.photos.length).length} 筆（載入與現況仍待核）`),
       make("p", `未詳讀 ${row.unread} · 已排除／失效 ${row.excluded}`),
       make("p", `${row.uniqueSourceURLs} 個不同來源網址；重複網址的歷史紀錄仍保留`),
       make("p", `其中失效通知 ${row.unavailableNotices} 筆、歷史資料 ${row.historical} 筆（可能重疊）`),
@@ -65,21 +67,26 @@ function renderOverview() {
   }));
 }
 
-function card(item) {
+function card(item, position) {
   const article = make("article", undefined, "card");
   article.dataset.source = item.source;
   article.dataset.group = item.group;
   article.dataset.id = item.id;
+  article.append(createGallery(item, { priority: position === 0, onOpen: (index) => openLightbox(item, index) }));
+  const body = make("div", undefined, "card-body");
   const top = make("div", undefined, "card-top");
   top.append(make("span", item.source), make("span", GROUPS[item.group], `badge ${item.group}`));
-  article.append(top, make("h3", `${ROOMS[item.roomType]} · ${item.area ? `${item.area} 線索` : "區域待核"}`),
+  body.append(top, make("h3", `${ROOMS[item.roomType]} · ${item.area ? `${item.area} 線索` : "區域待核"}`),
     make("p", item.id, "record-id"));
   const rent = make("div", item.rentSGD === null ? "租金未知" : dollars(item.rentSGD), "rent");
   rent.append(make("small", " ／月・廣告租金"));
-  article.append(rent, make("p", item.knownMonthlyMinimumSGD === null
+  body.append(rent);
+  const details = make("details", undefined, "card-details");
+  details.append(make("summary", "費用、覆核與資料日期"));
+  details.append(make("p", item.knownMonthlyMinimumSGD === null
     ? "已知最低月費：未知，不以 0 元計算"
     : `已知最低月費 ≥ ${dollars(item.knownMonthlyMinimumSGD)}（僅已知項目，非完整總額）`, "cost"));
-  article.append(make("p", item.allInMonthlySGD === null
+  details.append(make("p", item.allInMonthlySGD === null
     ? "全包月費未知；水電、網路、清潔、冷氣及其他費用待核。押金／一次性費用另核。"
     : `記錄的完整月費 ${dollars(item.allInMonthlySGD)}，現行費用仍須原頁核實。`, "cost cost-warning"));
   const flags = make("div", undefined, "conditions");
@@ -92,24 +99,25 @@ function card(item) {
     flag.title = { yes: "廣告聲稱，尚待確認；可煮範圍依原頁", no: "明示不具備，仍以現行原頁為準", unknown: "未知、分配不明或證據有衝突" }[value];
     flags.append(flag);
   }
-  article.append(flags);
+  body.append(flags);
   const timing = {
     advertised_now_or_soon: "廣告曾稱現時／近期可入住，並未核實。",
     other_timing: "廣告入住時段另有條件，請查原頁。",
     conflicting: "入住日期有衝突，待核。",
     unknown: "入住時間未知，待核。"
   }[item.timing];
-  article.append(make("p", item.availability === "unavailable_notice"
+  body.append(make("p", item.availability === "unavailable_notice"
     ? "來源曾明示不可用／失效；不是現有空房。"
     : `實際空房未確認。${timing}`, "availability"));
-  if (item.group === "excluded") article.append(make("p", "既有篩選已排除或來源失效；不作推薦，現況請核原頁。", "cost"));
-  if (item.historical) article.append(make("p", "歷史來源參照；同網址採較新紀錄欄位，不是額外一間房。仍須核對現況。", "cost"));
+  if (item.group === "excluded") details.append(make("p", "既有篩選已排除或來源失效；不作推薦，現況請核原頁。", "cost"));
+  if (item.historical) details.append(make("p", "歷史來源參照；同網址採較新紀錄欄位，不是額外一間房。仍須核對現況。", "cost"));
   const times = make("div", undefined, "times");
   const stages = { card_only: "未詳讀，僅索引／卡片線索", card_screened: "僅卡片篩選", detail_reviewed: "已有文字覆核，條件未全部確認", platform_notice: "僅平台失效通知，非全文覆核" };
   times.append(make("p", stages[item.reviewStage]),
     make("p", `來源刊登／更新：${formatDate(item.sourceUpdatedAt)}`),
     make("p", `本機讀取／發現：${formatDate(item.observedAt)}`));
-  article.append(times);
+  details.append(times);
+  body.append(details);
   const url = canonicalURL(item.source, item.url);
   if (url) {
     const link = make("a", "查看來源原頁與照片 ↗", "source-link");
@@ -117,16 +125,16 @@ function card(item) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.setAttribute("aria-label", `查看 ${item.source} ${item.id} 來源原頁與照片`);
-    article.append(link);
+    body.append(link);
   }
-  article.append(make("p", "照片不在此重發，未完成現行全圖核查。", "photo-note"));
+  article.append(body);
   return article;
 }
 
 function render() {
   const filtered = selectListings(data.listings, {
     ...state,
-    ...Object.fromEntries(["query", "source", "room", "maxRent", "price", "sort"].map((id) => [id, $(id).value])),
+    ...Object.fromEntries(["query", "source", "room", "maxRent", "price", "photos", "sort"].map((id) => [id, $(id).value])),
     includeUnknown: $("includeUnknown").checked
   });
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -147,8 +155,8 @@ function render() {
 }
 
 function reset() {
-  for (const id of ["query", "source", "room", "maxRent", "price"]) $(id).value = "";
-  $("sort").value = "source";
+  for (const id of ["query", "source", "room", "maxRent", "price", "photos"]) $(id).value = "";
+  $("sort").value = "photos";
   $("includeUnknown").checked = true;
   state.group = "";
   state.page = 1;
@@ -156,7 +164,7 @@ function reset() {
   render();
 }
 
-for (const id of ["query", "source", "room", "maxRent", "price", "sort", "includeUnknown"]) {
+for (const id of ["query", "source", "room", "maxRent", "price", "photos", "sort", "includeUnknown"]) {
   $(id).addEventListener("input", () => { if (data) { state.page = 1; render(); } });
 }
 $("reset").addEventListener("click", () => { if (data) reset(); });

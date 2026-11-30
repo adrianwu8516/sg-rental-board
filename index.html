@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src https://cloudinary.roomies.pics https://solo.sg; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="新加坡公開租屋來源紀錄看板，保留待核與未詳讀資料，明確區分未知條件與費用。">
   <title>新加坡租房看板 · 公開來源</title>
   <link rel="icon" href="data:,">
@@ -19,46 +19,56 @@
       <div><p class="eyebrow">PUBLIC RENTAL BOARD · SINGAPORE</p><h1>新加坡租房看板</h1></div>
       <button id="refresh" type="button">重新載入資料</button>
     </div>
-    <p class="intro">先看線索，再核實細節。僅收錄 PropertyGuru、Roomies、SOLO 公開房源紀錄；不是已確認空房清單。</p>
+    <p class="intro">先看空間，再核實細節。空房與條件仍待核。</p>
     <p id="generated" class="muted"></p>
     <p id="notice" role="status" aria-live="polite"></p>
-    <div class="summary" id="summary" aria-label="全池狀態統計"></div>
     <details class="coverage-panel">
-      <summary>來源覆蓋與資料限制</summary>
+      <summary>全池統計、來源覆蓋與資料限制</summary>
+      <div class="summary" id="summary" aria-label="全池狀態統計"></div>
       <div id="coverage" class="coverage"></div>
       <p class="muted">以上是已發現的來源紀錄，不是實體房數；同一頁可能有多個房型，多個來源亦可能重複。只列公開來源統計，未完成跨來源實體去重。</p>
       <p class="muted">「查詢頁已讀盡」只限當次已執行的查詢與分頁，不代表全站或全市場搜尋完成。未詳讀、缺條件、未核照片及空房仍保留。</p>
+      <p class="legend">✓ 廣告聲稱具備　✕ 明示不具備　? 未知／有衝突。三者皆不代表現場確認。優先待核也不代表符合全部條件。</p>
     </details>
   </header>
   <section class="filter-panel" aria-label="房源篩選">
     <div class="wrap">
       <div id="groups" class="tabs" aria-label="覆核狀態"></div>
-      <div class="filters">
-        <label class="search">搜尋區域／來源／紀錄編號<input id="query" type="search" placeholder="例如：Clementi、PG、紀錄編號" autocomplete="off"></label>
+      <label class="search">搜尋區域／來源／紀錄編號<input id="query" type="search" placeholder="例如：Clementi、PG、紀錄編號" autocomplete="off"></label>
+      <details class="advanced-filters">
+        <summary>篩選房型、租金、照片與排序</summary>
+        <div class="filters">
         <label>來源<select id="source"><option value="">全部公開來源</option><option>PropertyGuru</option><option>Roomies</option><option>SOLO</option></select></label>
         <label>房型<select id="room"><option value="">全部房型</option><option value="master">主人房</option><option value="common">普通房</option><option value="studio">Studio</option><option value="whole">整套</option><option value="private">獨立臥室</option><option value="shared">共用臥室</option><option value="unknown">房型待核</option></select></label>
         <label>廣告月租上限（S$）<input id="maxRent" type="number" min="0" max="1000000" step="50" placeholder="不限"></label>
         <label>價格資料<select id="price"><option value="">已知與未知價格</option><option value="known">只看已知廣告租金</option><option value="unknown">只看未知價格</option></select></label>
-        <label>排序<select id="sort"><option value="source">PropertyGuru 優先</option><option value="priority">覆核優先順序</option><option value="rent">廣告租金低至高</option><option value="updated">來源刊登／更新較新</option></select></label>
+        <label>照片<select id="photos"><option value="">有圖與無圖全部保留</option><option value="with">有公開圖集（載入待核）</option><option value="without">無可嵌入圖集／需授權</option></select></label>
+        <label>排序<select id="sort"><option value="photos">有圖優先，再依覆核順序</option><option value="source">PropertyGuru 優先</option><option value="priority">覆核優先順序</option><option value="rent">廣告租金低至高</option><option value="updated">來源刊登／更新較新</option></select></label>
       </div>
       <div class="filter-footer">
         <label class="check"><input id="includeUnknown" type="checkbox" checked> 設租金上限時仍保留未知價格</label>
         <button id="reset" type="button">重設篩選</button>
       </div>
+      </details>
     </div>
   </section>
   <section class="wrap results">
     <div class="results-heading"><h2>房源線索</h2><p id="count" role="status" aria-live="polite"></p></div>
-    <p class="legend">✓ 廣告聲稱具備　✕ 明示不具備　? 未知／有衝突。三者皆不代表現場確認。優先待核也不代表符合全部條件。</p>
     <main id="list" aria-label="篩選結果"></main>
     <nav id="pagination" class="pagination" aria-label="結果分頁">
       <button id="previous" type="button">上一頁</button><span id="page"></span><button id="next" type="button">下一頁</button>
     </nav>
   </section>
   <footer class="wrap site-footer">
-    <p>不提供聯絡資料、不重發或外連照片。照片、最新價格、房型分配、額外費用與空房請到來源原頁核實；本看板不代表已聯繫、預約或確認。</p>
+    <p>圖片直接來自允許的公開來源圖床，不在 GitHub 儲存原圖。PropertyGuru 因跨站使用限制不嵌圖；其餘無圖或載入失敗請看原頁。圖片可能展示同頁不同房型，不代表已核實或實際空房。</p>
     <p>重新載入只取得最近一次公開匯出，不會即時爬取來源。沒有推算未知租金、地理位置或通勤時間。</p>
     <noscript>此看板需要 JavaScript 才能顯示及篩選來源紀錄。</noscript>
   </footer>
+  <dialog id="lightbox" aria-labelledby="lightbox-title">
+    <div class="lightbox-heading"><h2 id="lightbox-title"></h2><button id="lightbox-close" type="button" aria-label="關閉完整圖集">關閉 ✕</button></div>
+    <div id="lightbox-gallery"></div>
+    <a id="lightbox-source" target="_blank" rel="noopener noreferrer">查看來源原頁 ↗</a>
+    <p class="muted">可左右滑動、按方向鍵切換、Home／End 跳至首尾，按 Esc 關閉。僅列本機已存來源可用圖集，並非完整現行相簿的保證。</p>
+  </dialog>
 </body>
 </html>
